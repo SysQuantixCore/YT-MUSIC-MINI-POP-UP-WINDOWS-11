@@ -48,9 +48,5 @@
 ### Option 1: Portable Release (Recommended)
 1. Navigate to the [**Releases**](../../releases) page.
 2. Download the latest `YTMusicPlayerMINI-win-x64.zip`.
-3. Extract the archive to your preferred directory (e.g., `C:\Tools\YTMusicMini`).
-4. Run `YouTubeMusicPlayerMINI.exe`.
-
-### Option 2: Winget *(If published)*
-```powershell
-winget install YouTubeMusicPlayerMINI
+3. Extract the archive to your preferred directory (e.g., `C:\YTMusicMini`).
+4. Run `YTMusicPopup.exe`.
