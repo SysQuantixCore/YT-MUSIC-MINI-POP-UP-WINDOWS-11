@@ -9,8 +9,7 @@
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-Active-success?style=for-the-badge)]()
 
-[Features](#-features) • [Installation](#-installation) • [Building from Source](#-building-from-source) • [Shortcuts](#-keyboard-shortcuts) • [Roadmap](#-roadmap)
-
+[Features](#-features) - [Installation](#-installation)
 </div>
 
 ---
