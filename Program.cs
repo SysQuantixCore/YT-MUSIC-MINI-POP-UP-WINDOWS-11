@@ -13,6 +13,7 @@ namespace YTMusicPopup
         private static Mutex? _mutex;
         private static NotifyIcon? _trayIcon;
         private static PopupWindow? _popupWindow;
+        private static ToolStripMenuItem? _authMenuItem;
 
         [STAThread]
         public static void Main()
@@ -33,6 +34,7 @@ namespace YTMusicPopup
             SetupTrayIcon(app);
 
             _popupWindow = new PopupWindow();
+            _popupWindow.LoginStateChanged += (s, e) => UpdateAuthMenuItem();
             _popupWindow.Show();
             _popupWindow.PositionNearTray();
 
@@ -52,26 +54,33 @@ namespace YTMusicPopup
             };
 
             var contextMenu = new ContextMenuStrip();
-            contextMenu.Items.Add("Abrir / Ocultar Player", null, (s, e) => ToggleWindow());
-            contextMenu.Items.Add("Entrar / Registrar Conta", null, (s, e) =>
+            contextMenu.Items.Add("Show / Hide Player", null, (s, e) => ToggleWindow());
+            _authMenuItem = new ToolStripMenuItem("Sign In / Create Account");
+            _authMenuItem.Click += (s, e) =>
             {
-                if (_popupWindow != null)
+                if (_popupWindow == null) return;
+
+                if (!_popupWindow.IsVisible)
                 {
-                    if (!_popupWindow.IsVisible)
-                    {
-                        _popupWindow.Show();
-                        _popupWindow.PositionNearTray();
-                    }
-                    _popupWindow.Activate();
-                    _popupWindow.OpenLoginOrRegister();
+                    _popupWindow.Show();
+                    _popupWindow.PositionNearTray();
                 }
-            });
+                _popupWindow.Activate();
+
+                if (_popupWindow.IsLoggedIn)
+                    _popupWindow.Logout();
+                else
+                    _popupWindow.OpenLoginOrRegister();
+            };
+            contextMenu.Items.Add(_authMenuItem);
+
+            contextMenu.Opening += (s, e) => UpdateAuthMenuItem();
             
             contextMenu.Items.Add(new ToolStripSeparator());
             contextMenu.Items.Add("Play / Pause", null, (s, e) => _popupWindow?.TogglePlayPause());
-            contextMenu.Items.Add("Próxima Música", null, (s, e) => _popupWindow?.NextTrack());
+            contextMenu.Items.Add("Next Song", null, (s, e) => _popupWindow?.NextTrack());
             contextMenu.Items.Add(new ToolStripSeparator());
-            contextMenu.Items.Add("Sair", null, (s, e) =>
+            contextMenu.Items.Add("Exit", null, (s, e) =>
             {
                 _trayIcon.Visible = false;
                 _popupWindow?.CloseAndDispose();
@@ -87,6 +96,16 @@ namespace YTMusicPopup
                     ToggleWindow();
                 }
             };
+        }
+
+        private static void UpdateAuthMenuItem()
+        {
+            if (_authMenuItem == null) return;
+
+            bool loggedIn = _popupWindow?.IsLoggedIn ?? false;
+            string text = loggedIn ? "Sign Out" : "Sign In / Create Account";
+            if (_authMenuItem.Text != text)
+                _authMenuItem.Text = text;
         }
 
         private static void ToggleWindow()
